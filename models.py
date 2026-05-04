@@ -1,4 +1,3 @@
-from typing import Annotated
 from sqlmodel import Field, SQLModel
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -28,12 +27,12 @@ class User(SQLModel, table=True):
     username: str = Field(unique=True)
     email: str = Field(unique=True)
     hashed_password: str 
-    role : UserRole
+    role : UserRole = Field(default=UserRole.USER)
 
 class Order(SQLModel, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    user_id : uuid.UUID | None = Field(default=None, foreign_key="user.id")
-    product_id : uuid.UUID | None = Field(default=None, foreign_key="product.id")
-    status : Status
+    user_id : uuid.UUID = Field(foreign_key="user.id")
+    product_id : uuid.UUID  = Field(foreign_key="product.id")
+    status : Status = Field(default=Status.PENDING)
     created_at : datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
