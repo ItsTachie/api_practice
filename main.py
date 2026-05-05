@@ -1,20 +1,25 @@
 from fastapi import FastAPI, Depends
 from typing import Annotated
 from uuid import UUID
-from database import get_session, create_db_and_tables
+from database import get_db
 from contextlib import asynccontextmanager
 from sqlmodel.ext.asyncio.session import AsyncSession
-import models
+
+from database import Base, engine, get_db
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    await create_db_and_tables()   
+    # startup
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
     yield
+    # shutdown
+    await engine.dispose()
+
 
 app = FastAPI(lifespan=lifespan)
 
-SessionDep = Annotated[AsyncSession, Depends(get_session)]
-
+SessionDep = Annotated[AsyncSession, Depends(get_db)]
 
 @app.post("/api/v1/auth/register")
 def register_user():
